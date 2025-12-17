@@ -1,8 +1,8 @@
-# LinkedIn – Low-Level Design (LLD)
+# Professional Social Media Platform – Low-Level Design (LLD)
 
 ## Problem Overview
 
-Design and implement a professional networking platform similar to LinkedIn. The system should allow users to create and manage professional profiles, connect with other users, post and search for jobs, exchange messages, and receive notifications for relevant activities.
+Design and implement a professional networking platform. The system should allow users to create and manage professional profiles, connect with other users, post and search for jobs, exchange messages, and receive notifications for relevant activities.
 
 ---
 
@@ -33,7 +33,7 @@ Design and implement a professional networking platform similar to LinkedIn. The
 
 ## Core Entities
 
-- **LinkedInService**  
+- **PlatformService**  
   Central service responsible for managing users, connections, job postings, messaging, and notifications.
 
 - **User**  
