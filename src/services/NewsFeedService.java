@@ -1,33 +1,45 @@
 package services;
 
 import entities.Member;
+import entities.NewsFeed;
 import entities.Post;
+import strategy.ChronologicalSortingStrategy;
+import strategy.FeedSortingStrategy;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class NewsFeedService {
-    private final Map<UUID, List<Post>> allPosts;
+    private final Map<UUID, List<Post>> allPosts; // A map of memberId -> list of their posts
 
     public NewsFeedService() {
-        allPosts = new ConcurrentHashMap<>();
+        this.allPosts = new ConcurrentHashMap<>();
     }
 
-    public void addPost(Post post, Member fromMember) {
-        UUID memberId = fromMember.getId();
-        if(allPosts.containsKey(memberId)) {
-            allPosts.get(memberId).add(post);
+    public void addPost(Member member, Post post) {
+        UUID memberId = member.getId();
+        if(!allPosts.containsKey(memberId)) {
+            allPosts.put(memberId, new ArrayList<>());
         }
-        else {
-            List<Post> posts = new ArrayList<>();
-            posts.add(post);
-            allPosts.put(memberId, posts);
+        allPosts.get(memberId).add(post);
+    }
+
+    public List<Post> getMemberPosts(Member member) {
+        return allPosts.getOrDefault(member.getId(), new ArrayList<>());
+    }
+
+    public void displayFeedForMember(Member member, FeedSortingStrategy feedSortingStrategy) {
+        List<Post> feedPosts = new ArrayList<>();
+        // Add posts from the member's connections
+        for (Member connection : member.getConnections()) {
+            List<Post> connectionPosts = allPosts.get(connection.getId());
+            if (connectionPosts != null) {
+                feedPosts.addAll(connectionPosts);
+            }
         }
+
+        NewsFeed feed = new NewsFeed(feedPosts);
+        feed.display(feedSortingStrategy);
+
     }
-
-    public List<Post> getPosts(UUID memberId) {
-        return allPosts.getOrDefault(memberId, new ArrayList<>());
-    }
-
-
 }

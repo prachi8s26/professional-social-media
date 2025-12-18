@@ -11,18 +11,18 @@ public class Connection {
     private LocalDateTime acceptedAt;
     private ConnectionStatus status;
 
-    public Connection(Member fromMember, Member toMember, LocalDateTime sentAt) {
+    public Connection(Member fromMember, Member toMember) {
         this.fromMember = fromMember;
         this.toMember = toMember;
-        this.sentAt = sentAt;
+        this.sentAt = LocalDateTime.now();
         this.status = ConnectionStatus.PENDING;
     }
 
-    public Member getFromMember(Member member) {
+    public Member getFromMember() {
         return fromMember;
     }
 
-    public Member getToMember(Member member) {
+    public Member getToMember() {
         return toMember;
     }
 

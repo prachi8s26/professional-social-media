@@ -1,15 +1,79 @@
+import entities.Education;
+import entities.Experience;
+import entities.Member;
+import entities.Post;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
     public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
+        ProfessionalSocialMediaSystem system = ProfessionalSocialMediaSystem.getInstance();
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
+        // --- 1. Create Members using the Builder Pattern ---
+        System.out.println("--- 1. Member Registration ---");
+        Member alice = new Member.Builder("Alice", "alice@example.com")
+                .withSummary("Senior Software Engineer with 10 years of experience.")
+                .addExperience(new Experience("Sr. Software Engineer", "Google", LocalDate.of(2018, 1, 1), null))
+                .addExperience(new Experience("Software Engineer", "Microsoft", LocalDate.of(2014, 6, 1), LocalDate.of(2017, 12, 31)))
+                .addEducation(new Education("Princeton University", "M.S. in Computer Science", 2012, 2014))
+                .build();
+
+        Member bob = new Member.Builder("Bob", "bob@example.com")
+                .withSummary("Product Manager at Stripe.")
+                .addExperience(new Experience("Product Manager", "Stripe", LocalDate.of(2020, 2, 1), null))
+                .addEducation(new Education("MIT", "B.S. in Business Analytics", 2015, 2019))
+                .build();
+
+        Member charlie = new Member.Builder("Charlie", "charlie@example.com").build();
+
+        system.registerMember(alice);
+        system.registerMember(bob);
+        system.registerMember(charlie);
+
+        alice.displayProfile();
+
+        // --- 2. Connection Management ---
+        System.out.println("\n--- 2. Connection Management ---");
+        // Alice sends requests to Bob and Charlie
+        UUID requestId1 = system.sendConnectionRequest(alice, bob);
+        UUID requestId2 = system.sendConnectionRequest(alice, charlie);
+
+        bob.viewNotifications(); // Bob sees Alice's request.
+
+        System.out.println("\nBob accepts Alice's request.");
+        system.acceptConnectionRequest(requestId1);
+        System.out.println("Alice and Bob are now connected.");
+
+        // --- 3. Posting and News Feed ---
+        System.out.println("\n--- 3. Posting & News Feed ---");
+        bob.displayProfile(); // Bob has 1 connection
+        system.createPost(bob.getId(), "Excited to share we've launched our new feature! #productmanagement");
+
+        // Alice views her news feed. She should see Bob's post.
+        system.viewNewsFeed(alice.getId());
+
+        // Charlie views his feed. It should be empty as he is not connected to anyone.
+        system.viewNewsFeed(charlie.getId());
+
+        // --- 4. Interacting with a Post (Observer Pattern in action) ---
+        System.out.println("\n--- 4. Post Interaction & Notifications ---");
+        Post bobsPost = system.getLatestPostByMember(bob.getId());
+        if (bobsPost != null) {
+            bobsPost.addLike(alice);
+            bobsPost.addComment(alice, "This looks amazing! Great work!");
         }
+
+        // Bob checks his notifications. He should see a like and a comment from Alice.
+        bob.viewNotifications();
+
+        // --- 5. Searching for Members ---
+        System.out.println("\n--- 5. Member Search ---");
+        List<Member> searchResults = system.searchMemberByName("ali");
+        System.out.println("Search results for 'ali':");
+        searchResults.forEach(m -> System.out.println(" - " + m.getName()));
     }
 }
